@@ -342,6 +342,48 @@ function shareGameWithFriends() {
                 };
                 document.addEventListener('fullscreenchange', applyFullscreenScale);
                 topLeft.appendChild(fsBtn);
+                
+            if (topLeft && !document.getElementById('more-games-btn')) {
+                fetch(`${SUPABASE_URL}/rest/v1/games_catalog?active=eq.true&game_id=neq.${GAME_ID}&order=sort_order.asc`, {
+                    headers: getSupabaseHeaders()
+                })
+                .then(r => r.json())
+                .then(games => {
+                    if (!Array.isArray(games) || games.length === 0) return;
+                    const mgBtn = document.createElement('button');
+                    mgBtn.className = 'icon-btn';
+                    mgBtn.id = 'more-games-btn';
+                    mgBtn.title = 'Другие игры';
+                    mgBtn.textContent = '🎮';
+                    mgBtn.onclick = () => {
+                        if (typeof closeModals === 'function') closeModals();
+                        let m = document.getElementById('more-games-modal');
+                        if (!m) {
+                            m = document.createElement('div');
+                            m.id = 'more-games-modal';
+                            m.className = 'modal';
+                            (document.getElementById('board-area') || document.getElementById('game-wrapper')).appendChild(m);
+                        }
+                        m.innerHTML = `<h2>🎮 Наши игры</h2>
+                            <div class="modal-list">${games.map(g => `
+                                <div class="card-item" style="gap:10px;">
+                                    <div style="display:flex;align-items:center;gap:10px;text-align:left;">
+                                        ${g.icon_url ? `<img src="${g.icon_url}" style="width:42px;height:42px;border-radius:10px;object-fit:cover;">` : ''}
+                                        <div>
+                                            <div style="font-weight:800;font-size:13px;color:#fff;">${g.title}</div>
+                                            <div style="font-size:11px;color:#94a3b8;">${g.subtitle || ''}</div>
+                                        </div>
+                                    </div>
+                                    <button class="mini-btn equipped" onclick="window.open('${g.vk_url}', '_blank')">Играть</button>
+                                </div>`).join('')}
+                            </div>
+                            <button class="action-btn btn-gray modal-btn-sm" onclick="document.getElementById('more-games-modal').style.display='none'">Закрыть</button>`;
+                        m.style.display = 'flex';
+                    };
+                    topLeft.appendChild(mgBtn);
+                }).catch(() => {});
+            }
+
             }
             const winModal = document.getElementById('win-modal');
             if (winModal && !document.getElementById('vk-share-modal-btn')) {

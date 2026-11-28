@@ -167,8 +167,27 @@ body {
 
 /* Подсветка полностью собранной колбы (4 одинаковых цвета) */
 .tube.completed {
-    border-color: #4ade80;
-    box-shadow: 0 0 16px rgba(74, 222, 128, 0.4);
+    border-color: rgba(74, 222, 128, 0.5) !important;
+    background: rgba(15, 23, 42, 0.55) !important;
+    opacity: 0.62;
+    filter: saturate(0.55) brightness(0.85);
+    box-shadow: 0 0 10px rgba(74, 222, 128, 0.2);
+}
+.tube.completed::after {
+    content: '✔';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #16a34a;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 8px;
+    border: 1.5px solid #0f172a;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    z-index: 4;
 }
 
 /* Элемент внутри колбы (базовый шар) */

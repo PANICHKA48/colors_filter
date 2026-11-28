@@ -60,15 +60,18 @@ function initLiveBackground() {
     }));
 
     function animateBg() {
-        if (bgCanvas.width !== board.clientWidth || bgCanvas.height !== board.clientHeight) {
-            bgCanvas.width = board.clientWidth;
-            bgCanvas.height = board.clientHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = board.clientWidth, h = board.clientHeight;
+        if (bgCanvas.width !== Math.round(w * dpr) || bgCanvas.height !== Math.round(h * dpr)) {
+            bgCanvas.width = Math.round(w * dpr);
+            bgCanvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
-        ctx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+        ctx.clearRect(0, 0, w, h);
 
         const th = THEMES.find(x => x.id === extra.activeTheme) || THEMES.at(0);
         ctx.fillStyle = th.dot;
-        ctx.globalAlpha = 0.25;
+        ctx.globalAlpha = 0.28;
 
         for (let p of bgParticles) {
             p.y -= p.vy;
