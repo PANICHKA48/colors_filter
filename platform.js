@@ -361,7 +361,13 @@ function shareGameWithFriends() {
                 })
                 .then(r => r.json())
                 .then(games => {
-                    if (!Array.isArray(games) || games.length === 0) return;
+                    const isOk = Boolean(PlatformSDK.okUserId);
+                    const list = Array.isArray(games) ? games.filter(g => {
+                        const url = isOk ? g.ok_url : g.vk_url;
+                        return url && (url.includes('://vk.com') || url.includes('ok.ru/game/'));
+                    }) : [];
+                    if (list.length === 0) return;
+
                     const mgBtn = document.createElement('button');
                     mgBtn.className = 'icon-btn';
                     mgBtn.id = 'more-games-btn';
@@ -377,8 +383,9 @@ function shareGameWithFriends() {
                             (document.getElementById('board-area') || document.getElementById('game-wrapper')).appendChild(m);
                         }
                         m.innerHTML = `<h2>🎮 Наши игры</h2>
-                            <div class="modal-list">${games.map(g => `
-                                <div class="card-item" style="gap:10px;">
+                            <div class="modal-list">${list.map(g => {
+                                const targetUrl = isOk ? g.ok_url : g.vk_url;
+                                return `<div class="card-item" style="gap:10px;">
                                     <div style="display:flex;align-items:center;gap:10px;text-align:left;">
                                         ${g.icon_url ? `<img src="${g.icon_url}" style="width:42px;height:42px;border-radius:10px;object-fit:cover;">` : ''}
                                         <div>
@@ -386,8 +393,9 @@ function shareGameWithFriends() {
                                             <div style="font-size:11px;color:#94a3b8;">${g.subtitle || ''}</div>
                                         </div>
                                     </div>
-                                    <button class="mini-btn equipped" onclick="window.open('${g.vk_url}', '_blank')">Играть</button>
-                                </div>`).join('')}
+                                    <button class="mini-btn equipped" onclick="window.open('${targetUrl}', '_blank')">Играть</button>
+                                </div>`;
+                            }).join('')}
                             </div>
                             <button class="action-btn btn-gray modal-btn-sm" onclick="document.getElementById('more-games-modal').style.display='none'">Закрыть</button>`;
                         m.style.display = 'flex';
