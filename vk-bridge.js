@@ -21,14 +21,24 @@ window.vkBridge = (function() {
         }
     }
 
+    var listeners = [];
     window.addEventListener('message', function(event) {
         handleIncoming(event.data);
+        var d = event.data;
+        if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) {} }
+        if (d && typeof d === 'object') {
+            listeners.forEach(function(fn) { try { fn({ detail: d }); } catch (e) {} });
+        }
     });
+
 
     // Коллбэк, в который мобильные клиенты ВК (iOS / Android) возвращают ответы
     window.vkBridgeCallback = handleIncoming;
 
     return {
+        subscribe: function(fn) {
+            if (typeof fn === 'function') listeners.push(fn);
+        },
         send: function(method, params) {
             return new Promise(function(resolve, reject) {
                 var id = 'req_' + (reqId++);
