@@ -213,12 +213,13 @@ function shareGameWithFriends() {
     const isOk = Boolean(PlatformSDK.okUserId || sp.get('logged_user_id') || (document.referrer && document.referrer.includes('ok.ru')));
     const appId = sp.get('vk_app_id') || '';
     const appUrl = isOk
-        ? (appId ? 'https://ok.ru' + appId : 'https://ok.ru')
-        : (appId ? 'https://vk.com' + appId : 'https://vk.com');
+        ? (appId ? 'https://ok.ru' + '/game/' + appId : 'https://ok.ru')
+        : (appId ? 'https://vk.com' + '/app' + appId : 'https://vk.com');
     if (typeof vkBridge !== 'undefined') {
         vkBridge.send('VKWebAppShare', { link: appUrl }).catch(() => {});
     }
 }
+
 
 
 
@@ -364,7 +365,7 @@ function shareGameWithFriends() {
                     const isOk = Boolean(PlatformSDK.okUserId);
                     const list = Array.isArray(games) ? games.filter(g => {
                         const url = isOk ? g.ok_url : g.vk_url;
-                        return url && (url.includes('://vk.com') || url.includes('ok.ru/game/'));
+                        return url && (url.includes('vk.com' + '/app') || url.includes('ok.ru' + '/game/'));
                     }) : [];
                     if (list.length === 0) return;
 
