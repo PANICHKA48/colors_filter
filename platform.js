@@ -209,12 +209,17 @@ async function openGlobalSupabaseLeaderboard(sortBy = 'score') {
 }
 
 function shareGameWithFriends() {
-    const appId = new URLSearchParams(location.search).get('vk_app_id') || '';
-    const appUrl = appId ? 'https://vk.com' + '/app' + appId : 'https://vk.com';
+    const sp = new URLSearchParams(location.search);
+    const isOk = Boolean(PlatformSDK.okUserId || sp.get('logged_user_id') || (document.referrer && document.referrer.includes('ok.ru')));
+    const appId = sp.get('vk_app_id') || '';
+    const appUrl = isOk
+        ? (appId ? 'https://ok.ru' + appId : 'https://ok.ru')
+        : (appId ? 'https://vk.com' + appId : 'https://vk.com');
     if (typeof vkBridge !== 'undefined') {
         vkBridge.send('VKWebAppShare', { link: appUrl }).catch(() => {});
     }
 }
+
 
 
 (function initUniversalPlatform() {
