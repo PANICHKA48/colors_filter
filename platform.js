@@ -6,9 +6,11 @@ let cloudRestored = false;
 let cloudBestStage = 1;
 
 
+const _sp = new URLSearchParams(location.search);
 window.PlatformSDK = {
     type: 'web',
-    vkUserId: new URLSearchParams(location.search).get('vk_user_id') || null,
+    vkUserId: _sp.get('vk_user_id') || null,
+    okUserId: _sp.get('logged_user_id') || _sp.get('ok_user_id') || null,
     vkPhoto: '',
     lastShareBonusDay: localStorage.getItem('vk_share_bonus_day') || ''
 };
@@ -25,16 +27,18 @@ function syncLeaderToSupabase() {
     if (!SUPABASE_URL.startsWith('http') || SUPABASE_KEY.includes('СЮДА_ВСТАВЬ') || typeof state === 'undefined') return;
     if (PlatformSDK.type === 'vk' && !cloudRestored) return;
     if (cloudBestStage > 1 && Math.max(state.bestScore || 1, state.level || 1) < cloudBestStage) return;
-    if (!PlatformSDK.vkUserId) {
-        PlatformSDK.vkUserId = new URLSearchParams(location.search).get('vk_user_id') || null;
+    if (!PlatformSDK.vkUserId && !PlatformSDK.okUserId) {
+        const sp = new URLSearchParams(location.search);
+        PlatformSDK.vkUserId = sp.get('vk_user_id') || null;
+        PlatformSDK.okUserId = sp.get('logged_user_id') || sp.get('ok_user_id') || null;
     }
-    if (PlatformSDK.type === 'vk' && !PlatformSDK.vkUserId) return;
+    if (PlatformSDK.type === 'vk' && !PlatformSDK.vkUserId && !PlatformSDK.okUserId) return;
 
-    const uid = PlatformSDK.vkUserId ? 'vk_' + PlatformSDK.vkUserId : (localStorage.getItem('guest_uid') || (() => {
+    const uid = PlatformSDK.vkUserId ? 'vk_' + PlatformSDK.vkUserId : (PlatformSDK.okUserId ? 'ok_' + PlatformSDK.okUserId : (localStorage.getItem('guest_uid') || (() => {
         const id = 'web_' + Math.random().toString(36).slice(2, 10);
         localStorage.setItem('guest_uid', id);
         return id;
-    })());
+    })()));
 
     const pName = (typeof extra !== 'undefined' && extra.customName) ? extra.customName : 'Игрок';
     const pScore = Math.max(state.bestScore || 1, state.level || 1);
@@ -60,10 +64,13 @@ function syncLeaderToSupabase() {
 }
 
 function restoreProgressFromSupabase() {
-    const vkId = PlatformSDK.vkUserId || new URLSearchParams(location.search).get('vk_user_id');
-    if (!vkId || !SUPABASE_URL.startsWith('http') || SUPABASE_KEY.includes('СЮДА_ВСТАВЬ') || typeof state === 'undefined') return;
+    const sp = new URLSearchParams(location.search);
+    const vkId = PlatformSDK.vkUserId || sp.get('vk_user_id');
+    const okId = PlatformSDK.okUserId || sp.get('logged_user_id') || sp.get('ok_user_id');
+    const cloudUid = vkId ? 'vk_' + vkId : (okId ? 'ok_' + okId : null);
+    if (!cloudUid || !SUPABASE_URL.startsWith('http') || SUPABASE_KEY.includes('СЮДА_ВСТАВЬ') || typeof state === 'undefined') return;
 
-    fetch(SUPABASE_URL + '/rest/v1/leaders?game_id=eq.' + GAME_ID + '&user_id=eq.vk_' + vkId + '&limit=1', {
+    fetch(SUPABASE_URL + '/rest/v1/leaders?game_id=eq.' + GAME_ID + '&user_id=eq.' + cloudUid + '&limit=1', {
         headers: getSupabaseHeaders()
     })
     .then(r => r.json())
@@ -151,7 +158,7 @@ async function openGlobalSupabaseLeaderboard(sortBy = 'score') {
     const rowsBox = document.createElement('div');
     listEl.appendChild(rowsBox);
 
-    const myUid = PlatformSDK.vkUserId ? 'vk_' + PlatformSDK.vkUserId : localStorage.getItem('guest_uid');
+    const myUid = PlatformSDK.vkUserId ? 'vk_' + PlatformSDK.vkUserId : (PlatformSDK.okUserId ? 'ok_' + PlatformSDK.okUserId : localStorage.getItem('guest_uid'));
     const cacheKey = 'lb_cache_' + sortBy;
 
     const renderRows = (rows) => {
@@ -211,7 +218,7 @@ function shareGameWithFriends() {
 
 
 (function initUniversalPlatform() {
-    const isVk = location.search.includes('vk_') || location.hash.includes('vk_') || (document.referrer && document.referrer.includes('vk.'));
+    const isVk = location.search.includes('vk_') || location.hash.includes('vk_') || location.search.includes('logged_user_id') || (document.referrer && (document.referrer.includes('vk.') || document.referrer.includes('ok.ru')));
     if (isVk) {
         PlatformSDK.type = 'vk';
         setTimeout(restoreProgressFromSupabase, 350);
@@ -246,7 +253,7 @@ function shareGameWithFriends() {
                 }
             });
             vkBridge.send('VKWebAppGetUserInfo').then(u => {
-                PlatformSDK.vkUserId = u.id;
+                if (!PlatformSDK.okUserId) PlatformSDK.vkUserId = u.id;
                 PlatformSDK.vkPhoto = u.photo_100 || u.photo_50 || '';
                 localStorage.removeItem('guest_uid');
                 if (u.first_name && typeof extra !== 'undefined' && (!extra.customName || extra.customName === 'Игрок')) {
@@ -342,7 +349,7 @@ function shareGameWithFriends() {
                 };
                 document.addEventListener('fullscreenchange', applyFullscreenScale);
                 topLeft.appendChild(fsBtn);
-                
+
             if (topLeft && !document.getElementById('more-games-btn')) {
                 fetch(`${SUPABASE_URL}/rest/v1/games_catalog?active=eq.true&game_id=neq.${GAME_ID}&order=sort_order.asc`, {
                     headers: getSupabaseHeaders()
