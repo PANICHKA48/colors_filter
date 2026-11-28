@@ -1245,20 +1245,19 @@ const DAILY_CALENDAR = [
 ];
 
 function getDailyStreakState() {
-    const today = new Date();
-    const todayStr = today.toDateString();
-    const yesterday = new Date(today.getTime() - 86400000).toDateString();
-
+    const now = Date.now();
+    const todayStr = new Date().toDateString();
+    const lastTs = Number(extra.lastDailyTs || 0);
     let dayIdx = parseInt(extra.dailyDayIdx || '0', 10);
-    const claimedToday = extra.lastDaily === todayStr;
+    const claimedToday = extra.lastDaily === todayStr || (lastTs > 0 && (now - lastTs) < 72000000);
 
-    if (!claimedToday && extra.lastDaily && extra.lastDaily !== yesterday) {
+    if (!claimedToday && lastTs > 0 && (now - lastTs) > 172800000) {
         dayIdx = 0;
     }
     if (dayIdx < 0 || dayIdx >= 7) dayIdx = 0;
-
     return { dayIdx, claimedToday, todayStr };
 }
+
 
 openDaily = function() {
     closeModals();
@@ -1307,6 +1306,7 @@ claimDaily = function(mult) {
     const item = DAILY_CALENDAR[dayIdx];
     const give = () => {
         extra.lastDaily = todayStr;
+        extra.lastDailyTs = Date.now();
         extra.dailyDayIdx = (dayIdx + 1) % 7;
         state.coins += item.coins * mult;
 

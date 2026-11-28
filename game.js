@@ -74,12 +74,46 @@ function saveProgress() {
 let currentLang = 'ru';
 function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ru[key] || key; }
 
-let audioCtx = null, isPaused = false;
+let audioCtx = null, isPaused = false, bgmTimer = null, bgmStep = 0;
+const BGM_CHORDS = [
+    [220.0, 261.6, 329.6],
+    [174.6, 220.0, 261.6],
+    [130.8, 196.0, 246.9],
+    [146.8, 220.0, 261.6]
+];
+
+function startBgMusic() {
+    if (bgmTimer || !state.sound) return;
+    bgmTimer = setInterval(() => {
+        if (!state.sound || isPaused) return;
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') return;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(520, audioCtx.currentTime);
+            filter.connect(audioCtx.destination);
+            const chord = BGM_CHORDS[bgmStep++ % BGM_CHORDS.length];
+            chord.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+                osc.type = i === 0 ? 'triangle' : 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.004, audioCtx.currentTime + 0.4);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.1);
+                osc.connect(gain); gain.connect(filter);
+                osc.start(); osc.stop(audioCtx.currentTime + 2.15);
+            });
+        } catch (e) {}
+    }, 2200);
+}
+
 function playTone(freq, dur = 0.1) {
     if (!state.sound || isPaused) return;
     try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
+        startBgMusic();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
@@ -92,6 +126,7 @@ function playTone(freq, dur = 0.1) {
         osc.stop(audioCtx.currentTime + dur);
     } catch (e) {}
 }
+
 
 // =========================================================================
 // === 3. ГЕНЕРАТОР УРОВНЕЙ И ИГРОВАЯ ЛОГИКА ===
@@ -385,6 +420,7 @@ function openLeaderboard() {
 function toggleSound() {
     state.sound = !state.sound;
     document.getElementById('sound-btn').textContent = state.sound ? '🔊' : '🔇';
+    if (state.sound) startBgMusic();
     saveProgress();
 }
 

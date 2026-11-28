@@ -3,6 +3,8 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 const GAME_ID = 'neon_sort';
 
 let cloudRestored = false;
+let cloudBestStage = 1;
+
 
 window.PlatformSDK = {
     type: 'web',
@@ -22,6 +24,7 @@ function getSupabaseHeaders(extraHeaders) {
 function syncLeaderToSupabase() {
     if (!SUPABASE_URL.startsWith('http') || SUPABASE_KEY.includes('СЮДА_ВСТАВЬ') || typeof state === 'undefined') return;
     if (PlatformSDK.type === 'vk' && !cloudRestored) return;
+    if (cloudBestStage > 1 && Math.max(state.bestScore || 1, state.level || 1) < cloudBestStage) return;
     if (!PlatformSDK.vkUserId) {
         PlatformSDK.vkUserId = new URLSearchParams(location.search).get('vk_user_id') || null;
     }
@@ -68,6 +71,7 @@ function restoreProgressFromSupabase() {
         cloudRestored = true;
         if (!Array.isArray(rows) || rows.length === 0) return;
         const [row] = rows;
+        cloudBestStage = Math.max(cloudBestStage, row.score || 1);
         let changed = false;
 
         if (row.save_data) {
@@ -197,29 +201,14 @@ async function openGlobalSupabaseLeaderboard(sortBy = 'score') {
     }
 }
 
-function shareGameWithFriends(withBonus) {
+function shareGameWithFriends() {
     const appId = new URLSearchParams(location.search).get('vk_app_id') || '';
     const appUrl = appId ? 'https://vk.com' + '/app' + appId : 'https://vk.com';
-    const rewardOnce = () => {
-        const today = new Date().toDateString();
-        if (withBonus && PlatformSDK.lastShareBonusDay !== today && typeof state !== 'undefined') {
-            PlatformSDK.lastShareBonusDay = today;
-            localStorage.setItem('vk_share_bonus_day', today);
-            state.coins += 500;
-            if (typeof extraTickets !== 'undefined') {
-                extraTickets.hint += 1;
-                if (typeof saveTickets === 'function') saveTickets();
-            }
-            if (typeof saveProgress === 'function') saveProgress();
-            if (typeof renderBoard === 'function') renderBoard();
-            if (typeof showFloatText === 'function') showFloatText('👥 Репост: +$500 и +1 Подсказка!', '#38bdf8');
-            if (typeof playTone === 'function') playTone(820, 0.25);
-        }
-    };
     if (typeof vkBridge !== 'undefined') {
-        vkBridge.send('VKWebAppShare', { link: appUrl }).then(rewardOnce).catch(() => {});
+        vkBridge.send('VKWebAppShare', { link: appUrl }).catch(() => {});
     }
 }
+
 
 (function initUniversalPlatform() {
     const isVk = location.search.includes('vk_') || location.hash.includes('vk_') || (document.referrer && document.referrer.includes('vk.'));
@@ -360,8 +349,8 @@ function shareGameWithFriends(withBonus) {
                 btn.id = 'vk-share-modal-btn';
                 btn.className = 'action-btn modal-btn';
                 btn.style.cssText = 'background:linear-gradient(135deg,#2563eb,#7c3aed);margin-top:4px;';
-                btn.textContent = '👥 Поделиться с друзьями (+$500 и +1 💡)';
-                btn.onclick = () => shareGameWithFriends(true);
+                btn.textContent = '👥 Поделиться с друзьями';
+                btn.onclick = () => shareGameWithFriends();
                 const lastBtn = winModal.querySelector('button:last-of-type');
                 if (lastBtn) winModal.insertBefore(btn, lastBtn); else winModal.appendChild(btn);
             }

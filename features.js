@@ -530,6 +530,13 @@ window.addEventListener('load', () => {
                 <button class="action-btn btn-gray modal-btn-sm" onclick="closeModals()"><span data-t="close">Закрыть</span></button>
             </div>
         `);
+        const nInp = document.getElementById('player-name-input');
+        const nMod = document.getElementById('name-modal');
+        if (nInp && nMod) {
+            nInp.addEventListener('focus', () => nMod.classList.add('kb-open'));
+            nInp.addEventListener('blur', () => nMod.classList.remove('kb-open'));
+        }
+
     }
 
     setTimeout(() => {

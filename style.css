@@ -730,10 +730,15 @@ input, textarea {
 }
 
 /* Поднимаем модальное окно к верху экрана при вводе текста с клавиатуры телефона */
-.modal-overlay:has(input:focus) {
-    align-items: flex-start !important;
-    padding-top: 14px !important;
+.modal:has(input:focus),
+.modal.kb-open {
+    position: fixed !important;
+    inset: 0 !important;
+    justify-content: flex-start !important;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
+    z-index: 9999 !important;
 }
+
 
 .modal-box input:focus {
     scroll-margin-top: 20px;
