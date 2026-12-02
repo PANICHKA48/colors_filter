@@ -705,10 +705,11 @@ generateLevel = function(lvl) {
 
     prevGenEndgame(lvl);
 
-    frozenTubes = [];
-    if (lvl >= 15) {
+    // Заморозка появляется с шансом 50% на обычных этапах с 15-го уровня (отключена на тайных этапах ? и 5-ячеечных колбах)
+    frozenTubes = new Array();
+    if (lvl >= 15 && lvl % 5 !== 0 && Math.random() < 0.5) {
         var freezeCount = lvl >= 30 ? 2 : 1;
-        var candidates = [];
+        var candidates = new Array();
         for (var i = 0; i < tubes.length; i++) {
             if (tubes[i] && tubes[i].length > 0 && !tubes[i].every(c => c === tubes[i][0])) {
                 candidates.push(i);
@@ -717,6 +718,7 @@ generateLevel = function(lvl) {
         candidates.sort(() => Math.random() - 0.5);
         frozenTubes = candidates.slice(0, freezeCount);
     }
+
 
     renderBoard();
 
@@ -1125,10 +1127,11 @@ generateLevel = function(lvl) {
         initialTubes = JSON.parse(JSON.stringify(tubes));
         revealedMask = tubes.map(t => t.map((_, idx) => !isMysteryStage(lvl) || idx === t.length - 1));
 
-        frozenTubes = [];
-        if (lvl >= 15) {
+        // На уровнях 50+, 75+, 100+ также оставляем шанс 50% на лёд и не душим тайные этапы (кратные 5)
+        frozenTubes = new Array();
+        if (lvl >= 15 && lvl % 5 !== 0 && Math.random() < 0.5) {
             var freezeCount = lvl >= 30 ? 2 : 1;
-            var cand = [];
+            var cand = new Array();
             for (var m = 0; m < tubes.length; m++) {
                 if (tubes[m].length > 0 && !tubes[m].every(col => col === tubes[m][0])) cand.push(m);
             }
