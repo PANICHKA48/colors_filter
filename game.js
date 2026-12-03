@@ -17,9 +17,10 @@ const COLORS = [
     '#06b6d4', // 6: Голубой
     '#f97316', // 7: Оранжевый
     '#84cc16', // 8: Лаймовый
-    '#f8fafc', // 9: Жемчужно-белый (для 50+ этапов)
-    '#b45309'  // 10: Бронзово-янтарный (для 75+ этапов)
+    '#f8fafc', // 9: Жемчужно-белый
+    '#f43f5e'  // 10: Ярко-малиновый (вместо тёмного)
 ];
+
 
 // Ассортимент магазина форм (меняет внешний вид элементов в колбах)
 const SKINS = [
@@ -392,22 +393,7 @@ function openLeaderboard() {
         <strong style="color:#fbbf24;">${t('level')} ${state.level}</strong>
     </div>`;
 
-    if (yandexLb) {
-        yandexLb.getLeaderboardEntries('bestlevel', { quantityTop: 10, includeUser: true, quantityAround: 2 })
-            .then(res => {
-                if (!res.entries || !res.entries.length) { list.innerHTML = fallbackHtml; return; }
-                list.innerHTML = res.entries.map(e => {
-                    const isMe = res.userRank && e.rank === res.userRank;
-                    const name = e.player.publicName || (isMe ? t('you') : 'Player');
-                    return `<div class="card-item ${isMe ? 'active-skin' : ''}">
-                        <span><strong>#${e.rank}</strong> ${name}</span>
-                        <strong style="color:#fbbf24;">${t('level')} ${e.score}</strong>
-                    </div>`;
-                }).join('');
-            }).catch(() => { list.innerHTML = fallbackHtml; });
-    } else {
-        list.innerHTML = fallbackHtml;
-    }
+    list.innerHTML = fallbackHtml;
 }
 
 function toggleSound() {

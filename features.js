@@ -488,29 +488,8 @@ openLeaderboard = function() {
 
     const fallbackHtml = tabsHtml + '<div class="card-item active-skin"><span><strong>#1</strong> ' + t('you') + '</span><strong style="color:#fbbf24;">' + cfg.label + '</strong></div>';
 
-    if (yandexLb) {
-        yandexLb.getLeaderboardEntries(cfg.lb, { quantityTop: 10, includeUser: true, quantityAround: 2 })
-            .then(res => {
-                if (!res.entries || !res.entries.length) { list.innerHTML = fallbackHtml; return; }
-                list.innerHTML = tabsHtml + res.entries.map(e => {
-                    const isMe = res.userRank && e.rank === res.userRank;
-                    const name = e.player.publicName || (isMe ? t('you') : 'Player');
-                    return '<div class="card-item ' + (isMe ? 'active-skin' : '') + '"><span><strong>#' + e.rank + '</strong> ' + name + '</span><strong style="color:#fbbf24;">' + cfg.fmt(e.score) + '</strong></div>';
-                }).join('');
-            }).catch(() => { list.innerHTML = fallbackHtml; });
-    } else {
-        list.innerHTML = fallbackHtml;
-    }
+    list.innerHTML = fallbackHtml;
 };
-
-let lastSortLbSync = 0;
-setInterval(() => {
-    if (!yandexLb || Date.now() - lastSortLbSync < 10000) return;
-    lastSortLbSync = Date.now();
-    if (state.level > 1) yandexLb.setLeaderboardScore('bestlevel', Math.floor(state.level)).catch(() => {});
-    if (extra.accLvl > 1) setTimeout(() => yandexLb.setLeaderboardScore('bestrank', Math.floor(extra.accLvl)).catch(() => {}), 1500);
-    if (state.coins > 0) setTimeout(() => yandexLb.setLeaderboardScore('bestcoins', Math.floor(state.coins)).catch(() => {}), 3000);
-}, 15000);
 
 extra.customName = extra.customName || '';
 

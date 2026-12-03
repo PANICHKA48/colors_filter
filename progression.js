@@ -97,7 +97,7 @@ window.addEventListener('load', () => {
                 <button class="action-btn btn-gray modal-btn-sm" onclick="closeModals()"><span data-t="close">Закрыть</span></button>
             </div>
             <div id="titles-modal" class="modal">
-                <h2>🎖 <span id="titles-title">Зал Титулов</span></h2>
+            <h2><img class="ui-3d-icon" src="img/trophy_legend.png" alt="🎖" onerror="this.outerHTML='🎖'"> <span id="titles-title">Зал Титулов</span></h2>
                 <div class="modal-list" id="titles-list"></div>
                 <button class="action-btn btn-gray modal-btn-sm" onclick="closeModals()"><span data-t="close">Закрыть</span></button>
             </div>
@@ -1024,9 +1024,10 @@ renderBoard = function() {
     var hBtn = document.getElementById('hint-btn');
     if (hBtn) {
         var hText = currentLang === 'en' ? 'Hint' : (currentLang === 'tr' ? 'İpucu' : 'Подсказка');
+        var hIcon = '<img class="ui-3d-icon" src="img/boost_hint.png" alt="" onerror="this.outerHTML=\'💡\'"> ';
         hBtn.innerHTML = extraTickets.hint > 0
-            ? '💡 ' + hText + '<span class="ticket-badge">🎟️' + extraTickets.hint + '</span>'
-            : '💡 ' + hText + ' 📺';
+            ? hIcon + hText + '<span class="ticket-badge">🎟️' + extraTickets.hint + '</span>'
+            : hIcon + hText + ' 📺';
     }
 
     var tBtn = document.getElementById('add-tube-btn') || document.querySelector('button[onclick*="addExtraTube"]');

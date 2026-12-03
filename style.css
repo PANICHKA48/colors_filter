@@ -5,7 +5,7 @@
     -webkit-user-select: none;
     margin: 0;
     padding: 0;
-    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    font-family: 'Rubik', 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
 body {
@@ -815,16 +815,16 @@ input, textarea {
         align-content: center !important;
     }
     #tubes-container .tube {
-        width: 38px !important;
-        height: 136px !important;
+        width: 43px !important;
+        height: 154px !important;
         padding: 4px 2px !important;
     }
     #tubes-container .tube.tall-tube {
-        height: 162px !important;
+        height: 180px !important;
     }
     #tubes-container .ball {
-        width: 26px !important;
-        height: 26px !important;
+        width: 30px !important;
+        height: 30px !important;
     }
     .controls {
         gap: 4px !important;
