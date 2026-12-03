@@ -418,14 +418,9 @@ function cycleLang() {
     currentLang = langs[(langs.indexOf(currentLang) + 1) % langs.length];
     applyLang();
 }
-
-
+// Базовые заглушки рекламы и рейтинга (переопределяются в platform.js)
 function submitScoreToLb(lvl) {}
 function showInterstitial() {}
-function showRewarded(onSuccess) {
-    if (typeof showFloatText === 'function') showFloatText('⏳ Реклама пока недоступна', '#94a3b8');
-}
-
 function showRewarded(onSuccess) {
     if (typeof showFloatText === 'function') showFloatText('⏳ Реклама пока недоступна', '#94a3b8');
 }
