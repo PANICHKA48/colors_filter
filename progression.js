@@ -388,9 +388,6 @@ checkWin = function() {
     document.getElementById('win-reward').textContent = '+$' + totalReward;
     document.getElementById('win-modal').style.display = 'flex';
     playTone(760, 0.25);
-    if (ysdk?.features?.GameplayAPI) {
-        try { ysdk.features.GameplayAPI.stop(); } catch (e) {}
-    }
 };
 
 claimWin = function(mult) {
@@ -836,7 +833,7 @@ function openCasesTab() {
     var casesHtml =
         '<div class="shop-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(56,189,248,0.35);margin-bottom:8px;">' +
             '<div style="text-align:left;">' +
-                '<div style="font-weight:800;font-size:14px;color:#fff;margin-bottom:3px;">📦 ' + (isEn ? 'Neon Supply Case' : 'Неоновый контейнер') + '</div>' +
+                '<div style="display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:#fff;margin-bottom:3px;"><img class="ui-3d-icon" src="img/case_basic.png" alt="" onerror="this.outerHTML=\'📦\'"> ' + (isEn ? 'Neon Supply Case' : 'Неоновый контейнер') + '</div>' +
                 '<div style="font-size:11px;color:#94a3b8;line-height:1.3;">' +
                     (isEn ? 'Hint/Tube tickets, +150 EXP or $1,500–$3,000' : 'Билеты Подсказки/+1 Колбы, +150 EXP или $1 500–$3 000') +
                 '</div>' +
@@ -845,7 +842,7 @@ function openCasesTab() {
         '</div>' +
         '<div class="shop-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.45);">' +
             '<div style="text-align:left;">' +
-                '<div style="font-weight:800;font-size:14px;color:#fbbf24;margin-bottom:3px;">👑 ' + (isEn ? 'VIP Relic Case' : 'VIP-кейс Реликвий') + '</div>' +
+                '<div style="display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:#fbbf24;margin-bottom:3px;"><img class="ui-3d-icon" src="img/case_vip.png" alt="" onerror="this.outerHTML=\'👑\'"> ' + (isEn ? 'VIP Relic Case' : 'VIP-кейс Реликвий') + '</div>' +
                 '<div style="font-size:11px;color:#fde68a;line-height:1.3;">' +
                     (isEn ? '💎 Relic Skin, x3 Tickets, +500 EXP or $20,000!' : '💎 Скин «Реликвия», x3 билета, +500 EXP или $20 000!') +
                 '</div>' +
@@ -1317,9 +1314,6 @@ claimDaily = function(mult) {
             if (item.hint > 0) extraTickets.hint += item.hint * mult;
             if (item.tube > 0) extraTickets.tube += item.tube * mult;
             if (typeof saveTickets === 'function') saveTickets();
-        }
-        if (item.exp > 0 && typeof gainExp === 'function') {
-            gainExp(item.exp * mult);
         }
 
         saveExtra();

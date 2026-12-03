@@ -541,18 +541,6 @@ window.addEventListener('load', () => {
         }
 
     }
-
-    setTimeout(() => {
-        if (typeof ysdk !== 'undefined' && ysdk && typeof ysdk.getPlayer === 'function') {
-            ysdk.getPlayer({ scopes: false }).then(p => {
-                const yName = p.getName && p.getName();
-                if (yName && !extra.customName) {
-                    extra.customName = yName.slice(0, 16);
-                    saveExtra();
-                }
-            }).catch(() => {});
-        }
-    }, 1500);
 });
 
 function getDisplayPlayerName() {

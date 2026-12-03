@@ -258,10 +258,6 @@ function checkWin() {
     document.getElementById('win-reward').textContent = `+$${reward}`;
     document.getElementById('win-modal').style.display = 'flex';
     playTone(760, 0.25);
-
-    if (ysdk?.features?.GameplayAPI) {
-        try { ysdk.features.GameplayAPI.stop(); } catch (e) {}
-    }
 }
 
 function claimWin(mult) {
@@ -338,9 +334,6 @@ function restartLevel() {
 
 function closeModals() {
     document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
-    if (ysdk?.features?.GameplayAPI) {
-        try { ysdk.features.GameplayAPI.start(); } catch (e) {}
-    }
 }
 
 function openShop() {
@@ -440,43 +433,20 @@ function cycleLang() {
     applyLang();
 }
 
-// === ИНТЕГРАЦИЯ YANDEX GAMES SDK ===
-let ysdk = null, yandexLb = null;
 
-function submitScoreToLb(lvl) {
-    if (!yandexLb) return;
-    try { yandexLb.setLeaderboardScore('bestlevel', Math.floor(lvl)).catch(() => {}); } catch (e) {}
-}
-
-function showInterstitial() {
-    if (!ysdk?.adv) return;
-    isPaused = true;
-    ysdk.adv.showFullscreenAdv({
-        callbacks: { onClose: () => { isPaused = false; }, onError: () => { isPaused = false; } }
-    });
+function submitScoreToLb(lvl) {}
+function showInterstitial() {}
+function showRewarded(onSuccess) {
+    if (typeof showFloatText === 'function') showFloatText('⏳ Реклама пока недоступна', '#94a3b8');
 }
 
 function showRewarded(onSuccess) {
-    if (!ysdk?.adv) {
-        if (typeof showFloatText === 'function') showFloatText('⏳ Реклама пока недоступна', '#94a3b8');
-        return;
-    }
-    isPaused = true;
-    ysdk.adv.showRewardedVideo({
-        callbacks: {
-            onRewarded: () => { onSuccess(); },
-            onClose: () => { isPaused = false; },
-            onError: () => { isPaused = false; }
-        }
-    });
+    if (typeof showFloatText === 'function') showFloatText('⏳ Реклама пока недоступна', '#94a3b8');
 }
 
 window.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => {
     isPaused = document.hidden;
-    if (ysdk?.features?.GameplayAPI) {
-        try { document.hidden ? ysdk.features.GameplayAPI.stop() : ysdk.features.GameplayAPI.start(); } catch (e) {}
-    }
 });
 
 window.addEventListener('load', () => {
