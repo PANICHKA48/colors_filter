@@ -23,11 +23,12 @@ function saveExtra() {
 
 // Доступные фоновые темы для магазина (сбалансированы под удержание)
 const THEMES = [
-    { id: 'classic', price: 0,    bg: 'linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%)', dot: '#38bdf8', name: { ru: 'Фон: Ночной космос', en: 'BG: Night Space', tr: 'Arka Plan: Gece' } },
+    { id: 'classic', price: 0,    bg: 'linear-gradient(180deg, #2563eb 0%, #7c3aed 55%, #db2777 100%)', dot: '#fde047', name: { ru: 'Фон: Яркий неон',    en: 'BG: Bright Neon', tr: 'Arka Plan: Parlak' } },
     { id: 'cyber',   price: 900,  bg: 'linear-gradient(180deg, #19092d 0%, #3b0764 100%)', dot: '#f472b6', name: { ru: 'Фон: Киберпанк',     en: 'BG: Cyberpunk',   tr: 'Arka Plan: Siber' } },
-    { id: 'lab',     price: 3200, bg: 'linear-gradient(180deg, #042f2e 0%, #064e3b 100%)', dot: '#34d399', name: { ru: 'Фон: Лаборатория',   en: 'BG: Emerald Lab', tr: 'Arka Plan: Lab' } },
-    { id: 'gold',    price: 6000, bg: 'linear-gradient(180deg, #1c1917 0%, #451a03 100%)', dot: '#fbbf24', name: { ru: 'Фон: Золотой VIP',   en: 'BG: Golden VIP',  tr: 'Arka Plan: Altın' } }
+    { id: 'lab',     price: 3200, bg: 'linear-gradient(180deg, #047857 0%, #065f46 100%)', dot: '#6ee7b7', name: { ru: 'Фон: Изумруд',       en: 'BG: Emerald',     tr: 'Arka Plan: Zümrüt' } },
+    { id: 'gold',    price: 6000, bg: 'linear-gradient(180deg, #b45309 0%, #78350f 100%)', dot: '#fde047', name: { ru: 'Фон: Золотой VIP',   en: 'BG: Golden VIP',  tr: 'Arka Plan: Altın' } }
 ];
+
 
 const QUESTS = [
     { id: 't5',  type: 'tubes', target: 5,  reward: 40,  title: { ru: 'Собери 5 полных колб',  en: 'Complete 5 tubes',  tr: '5 tüp tamamla' } },
