@@ -1363,3 +1363,32 @@ restartLevel = function() {
     frozenTubes = [...initialFrozenTubes];
     renderBoard();
 };
+// ========================================
+// === ВИЗУАЛЬНОЕ ОБУЧЕНИЕ НА 1-М ЭТАПЕ  ===
+// ==========================================
+const prevRenderTutorial = renderBoard;
+renderBoard = function() {
+    prevRenderTutorial();
+    const oldHand = document.getElementById('tut-hand-pointer');
+    if (oldHand) oldHand.remove();
+
+    // Показываем анимированный указатель только на 1-м этапе до первого сделанного хода
+    if (typeof state !== 'undefined' && state.level === 1 && movesCount === 0) {
+        const tubeEls = document.querySelectorAll('#tubes-container .tube');
+        let targetIdx = -1;
+        if (selectedTube === -1) {
+            targetIdx = tubes.findIndex(t => t.length > 0);
+        } else {
+            const topCol = tubes[selectedTube] && tubes[selectedTube][tubes[selectedTube].length - 1];
+            targetIdx = tubes.findIndex((t, i) => i !== selectedTube && t.length < TUBE_CAPACITY && (t.length === 0 || t[t.length - 1] === topCol));
+        }
+        const targetEl = tubeEls[targetIdx];
+        if (targetEl) {
+            const hand = document.createElement('div');
+            hand.id = 'tut-hand-pointer';
+            hand.textContent = '👆';
+            hand.style.cssText = 'position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);font-size:24px;pointer-events:none;z-index:20;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.9));transition:transform 0.3s ease;';
+            targetEl.appendChild(hand);
+        }
+    }
+};
