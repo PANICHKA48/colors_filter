@@ -396,12 +396,21 @@ function openLeaderboard() {
     list.innerHTML = fallbackHtml;
 }
 
+function updateSoundIcon() {
+    const btn = document.getElementById('sound-btn');
+    if (!btn) return;
+    const iconName = state.sound ? 'icon_sound_on.png' : 'icon_sound_off.png';
+    const fb = state.sound ? '🔊' : '🔇';
+    btn.innerHTML = `<img class="btn-png-icon" src="img/${iconName}" alt="${fb}" onerror="this.outerHTML='${fb}'">`;
+}
+
 function toggleSound() {
     state.sound = !state.sound;
-    document.getElementById('sound-btn').textContent = state.sound ? '🔊' : '🔇';
+    updateSoundIcon();
     if (state.sound) startBgMusic();
     saveProgress();
 }
+
 
 function applyLang() {
     document.getElementById('lang-btn').textContent = currentLang.toUpperCase();
@@ -431,7 +440,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 window.addEventListener('load', () => {
-    document.getElementById('sound-btn').textContent = state.sound ? '🔊' : '🔇';
+    updateSoundIcon();
     generateLevel(state.level);
     const sp = document.getElementById('splash');
     if (sp) sp.style.display = 'none';

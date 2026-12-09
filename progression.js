@@ -1393,3 +1393,81 @@ renderBoard = function() {
         }
     }
 };
+// =========================================================================
+// === PNG-ИКОНКИ БУСТЕРОВ И ЗОЛОТЫЕ БОНУС-ШАРЫ С МОНЕТОЙ СО 2-ГО ЭТАПА ===
+// =========================================================================
+let bonusBallCoord = null; // { tubeIdx, ballIdx, collected }
+
+const prevGenBonusOrb = generateLevel;
+generateLevel = function(lvl) {
+    prevGenBonusOrb(lvl);
+    bonusBallCoord = null;
+    // Начиная со 2-го этапа добавляем золотой бонус-шар в случайную неполную позицию
+    if (lvl >= 2 && Array.isArray(tubes) && tubes.length > 0) {
+        const filled = tubes.map((t, i) => ({ t, i })).filter(x => x.t.length > 1);
+        if (filled.length > 0) {
+            const pick = filled[Math.floor(Math.random() * filled.length)];
+            bonusBallCoord = { tubeIdx: pick.i, ballIdx: 0, collected: false };
+        }
+    }
+    renderBoard();
+};
+
+const prevClickBonusOrb = onTubeClick;
+onTubeClick = function(idx) {
+    prevClickBonusOrb(idx);
+    if (bonusBallCoord && !bonusBallCoord.collected) {
+        const t = tubes[bonusBallCoord.tubeIdx];
+        // Если игрок освободил нижний бонус-шар (или собрал колбу) — даём награду!
+        if (t && (t.length === 1 || (t.length === TUBE_CAPACITY && t.every(c => c === t[0])))) {
+            bonusBallCoord.collected = true;
+            state.coins += 15;
+            saveProgress();
+            playTone(880, 0.2);
+            const bMsg = currentLang === 'en' ? '💰 Bonus Orb! +$15' : (currentLang === 'tr' ? '💰 Bonus Küre! +$15' : '💰 Бонус-шар! +$15');
+            showFloatText(bMsg, '#fde047');
+        }
+    }
+};
+
+const prevRenderPngButtons = renderBoard;
+renderBoard = function() {
+    prevRenderPngButtons();
+
+    // Подсвечиваем золотой бонус-шар на доске
+    if (bonusBallCoord && !bonusBallCoord.collected) {
+        const tubeEls = document.querySelectorAll('#tubes-container .tube');
+        const targetTube = tubeEls[bonusBallCoord.tubeIdx];
+        if (targetTube) {
+            const balls = targetTube.querySelectorAll('.ball');
+            if (balls[bonusBallCoord.ballIdx]) balls[bonusBallCoord.ballIdx].classList.add('bonus-coin-ball');
+        }
+    }
+
+    // Заменяем эмодзи нижних кнопок на PNG-иконки из img/
+    const hBtn = document.getElementById('hint-btn');
+    if (hBtn) {
+        const hText = currentLang === 'en' ? 'Hint' : (currentLang === 'tr' ? 'İpucu' : 'Подсказка');
+        const hImg = '<img class="btn-png-icon" src="img/icon_hint.png" alt="💡" onerror="this.outerHTML=\'💡\'"> ';
+        hBtn.innerHTML = extraTickets.hint > 0
+            ? hImg + hText + '<span class="ticket-badge">×' + extraTickets.hint + '</span>'
+            : hImg + hText;
+    }
+    const uBtn = document.querySelector('.controls .btn-undo');
+    if (uBtn) {
+        const uImg = '<img class="btn-png-icon" src="img/icon_undo.png" alt="↩" onerror="this.outerHTML=\'↩\'"> ';
+        uBtn.innerHTML = uImg + t('undo') + ' ($' + UNDO_COST + ')';
+    }
+    const tBtn = document.getElementById('add-tube-btn');
+    if (tBtn) {
+        const tText = currentLang === 'en' ? '+1 Tube' : (currentLang === 'tr' ? '+1 Tüp' : '+1 Колба');
+        const tImg = '<img class="btn-png-icon" src="img/icon_tube.png" alt="🧪" onerror="this.outerHTML=\'🧪\'"> ';
+        tBtn.innerHTML = extraTickets.tube > 0
+            ? tImg + tText + '<span class="ticket-badge">×' + extraTickets.tube + '</span>'
+            : tImg + tText;
+    }
+    const rBtn = document.querySelector('.controls .btn-restart');
+    if (rBtn) {
+        rBtn.innerHTML = '<img class="btn-png-icon" src="img/icon_restart.png" alt="🔄" onerror="this.outerHTML=\'🔄\'">';
+    }
+};

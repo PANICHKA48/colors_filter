@@ -21,13 +21,15 @@ function saveExtra() {
     try { localStorage.setItem('panichka_sort_extra', JSON.stringify(extra)); } catch (e) {}
 }
 
-// Доступные фоновые темы для магазина (сбалансированы под удержание)
+// Доступные фоновые темы для магазина 
 const THEMES = [
-    { id: 'classic', price: 0,    bg: 'linear-gradient(180deg, #2563eb 0%, #7c3aed 55%, #db2777 100%)', dot: '#fde047', name: { ru: 'Фон: Яркий неон',    en: 'BG: Bright Neon', tr: 'Arka Plan: Parlak' } },
-    { id: 'cyber',   price: 900,  bg: 'linear-gradient(180deg, #19092d 0%, #3b0764 100%)', dot: '#f472b6', name: { ru: 'Фон: Киберпанк',     en: 'BG: Cyberpunk',   tr: 'Arka Plan: Siber' } },
+    { id: 'classic', price: 0,    bg: 'url("img/bg_lab.jpg") center center / cover no-repeat', dot: '#fde047', name: { ru: 'Фон: Лаборатория алхимика', en: 'BG: Alchemist Lab', tr: 'Arka Plan: Simya Lab' } },
+    { id: 'neon_bg', price: 600,  bg: 'linear-gradient(180deg, #2563eb 0%, #7c3aed 55%, #db2777 100%)', dot: '#38bdf8', name: { ru: 'Фон: Яркий неон', en: 'BG: Bright Neon', tr: 'Arka Plan: Parlak' } },
+    { id: 'cyber',   price: 1200, bg: 'linear-gradient(180deg, #19092d 0%, #3b0764 100%)', dot: '#f472b6', name: { ru: 'Фон: Киберпанк',     en: 'BG: Cyberpunk',   tr: 'Arka Plan: Siber' } },
     { id: 'lab',     price: 3200, bg: 'linear-gradient(180deg, #047857 0%, #065f46 100%)', dot: '#6ee7b7', name: { ru: 'Фон: Изумруд',       en: 'BG: Emerald',     tr: 'Arka Plan: Zümrüt' } },
     { id: 'gold',    price: 6000, bg: 'linear-gradient(180deg, #b45309 0%, #78350f 100%)', dot: '#fde047', name: { ru: 'Фон: Золотой VIP',   en: 'BG: Golden VIP',  tr: 'Arka Plan: Altın' } }
 ];
+
 
 
 const QUESTS = [
@@ -337,13 +339,18 @@ applyThemeStyle = function() {
     const wrapper = document.getElementById('game-wrapper');
     const th = THEMES.find(x => x.id === extra.activeTheme) || THEMES.at(0);
     if (!wrapper) return;
-    wrapper.classList.remove('theme-aurora', 'bg-cyber', 'bg-lab', 'bg-gold');
-    wrapper.style.background = th.bg;
+    wrapper.classList.remove('theme-aurora', 'bg-cyber', 'bg-lab', 'bg-gold', 'theme-lab-art');
+    if (extra.activeTheme === 'classic') {
+        wrapper.classList.add('theme-lab-art');
+    } else {
+        wrapper.style.background = th.bg;
+    }
     if (extra.activeTheme === 'aurora') wrapper.classList.add('theme-aurora');
     if (extra.activeTheme === 'cyber')  wrapper.classList.add('bg-cyber');
     if (extra.activeTheme === 'lab')    wrapper.classList.add('bg-lab');
     if (extra.activeTheme === 'gold')   wrapper.classList.add('bg-gold');
 };
+
 
 const prevRenderForTubes = renderBoard;
 renderBoard = function() {
@@ -784,3 +791,40 @@ getQuestProgress = function(q) {
     if (q.type === 'moves') return extra.totalMoves;
     return prevGetQuestProgress(q);
 };
+// =========================================================================
+// === СТАРТОВЫЙ ЭКРАН И PNG-ИКОНКИ ВЕРХНЕЙ ПАНЕЛИ                       ===
+// =========================================================================
+function setBtnPng(btnEl, pngName, fallbackEmoji) {
+    if (!btnEl) return;
+    btnEl.innerHTML = `<img class="btn-png-icon" src="img/${pngName}" alt="${fallbackEmoji}" onerror="this.outerHTML='${fallbackEmoji}'">`;
+}
+
+window.addEventListener('load', () => {
+    setBtnPng(document.getElementById('q-btn'), 'icon_quest.png', '🎯');
+    setBtnPng(document.getElementById('d-btn'), 'icon_daily.png', '🎁');
+    setBtnPng(document.getElementById('prof-btn'), 'icon_profile.png', '👤');
+    setBtnPng(document.getElementById('lab-btn'), 'icon_lab.png', '⚗️');
+
+    const wrapper = document.getElementById('game-wrapper');
+    if (wrapper && !document.getElementById('start-screen')) {
+        const titleTxt = currentLang === 'en' ? 'Neon Flasks:<br>Magic Sort' : (currentLang === 'tr' ? 'Neon Şişeler:<br>Sihirli Sıralama' : 'Неоновые Колбы:<br>Магия Сортировки');
+        const playTxt = currentLang === 'en' ? 'PLAY' : (currentLang === 'tr' ? 'OYNA' : 'ИГРАТЬ');
+        const stageWord = currentLang === 'en' ? 'Stage' : (currentLang === 'tr' ? 'Aşama' : 'Этап');
+        wrapper.insertAdjacentHTML('beforeend', `
+            <div id="start-screen">
+                <img src="img/icon_lab.png" style="width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 6px 18px rgba(56,189,248,0.75));" onerror="this.style.display='none'">
+                <div class="start-logo-title">${titleTxt}</div>
+                <div style="font-size:13px;font-weight:800;color:#fde047;background:rgba(15,23,42,0.7);padding:6px 16px;border-radius:12px;border:1px solid rgba(253,224,71,0.4);">
+                    ${stageWord} ${state.level} • $${state.coins}
+                </div>
+                <button class="start-play-btn" onclick="startGameFromMenu()">▶ ${playTxt}</button>
+            </div>
+        `);
+    }
+});
+
+function startGameFromMenu() {
+    const sc = document.getElementById('start-screen');
+    if (sc) sc.style.display = 'none';
+    if (typeof playTone === 'function') playTone(640, 0.14);
+}

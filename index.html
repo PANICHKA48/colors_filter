@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=16">
+    <link rel="stylesheet" href="style.css?v=17">
     
     <script src="vk-bridge.js?v=9"></script>
     <script>
@@ -28,89 +28,67 @@
 <div id="game-wrapper">
 
     <!-- 1. ВЕРХНЯЯ ПАНЕЛЬ: Топ, Магазин, Монеты, Звук и Язык -->
-    <div class="top-bar">
-        <div class="btn-group">
-        <button class="icon-btn" onclick="openLeaderboard()" title="Таблица лидеров">🏆</button>
-        <button class="icon-btn" onclick="openShop()" title="Магазин стилей">🛒</button>
+    <div id="game-wrapper">
+        <div class="top-bar">
+            <div class="btn-group">
+                <button class="icon-btn" onclick="openLeaderboard()" title="Таблица лидеров"><img class="btn-png-icon" src="img/icon_trophy.png" alt="🏆" onerror="this.outerHTML='🏆'"></button>
+                <button class="icon-btn" onclick="openShop()" title="Магазин"><img class="btn-png-icon" src="img/icon_shop.png" alt="🛒" onerror="this.outerHTML='🛒'"></button>
+            </div>
+            <div class="coins-pill"><img class="coin-png-icon" src="img/icon_coin.png" alt="$" onerror="this.outerHTML='$'"> <span id="coins-display">0</span></div>
+            <div class="btn-group">
+                <button class="icon-btn" id="sound-btn" onclick="toggleSound()"><img class="btn-png-icon" src="img/icon_sound_on.png" alt="🔊" onerror="this.outerHTML='🔊'"></button>
+                <button class="icon-btn" id="lang-btn" onclick="cycleLang()">RU</button>
+            </div>
         </div>
 
-        <!-- Кошелёк игрока -->
-        <div class="coins-pill">
-            <span class="coin-icon">$</span>
-            <span id="coins-display">0</span>
+        <div class="header">
+            <div class="stat-box">
+                <span class="stat-label" data-t="level">Этап</span>
+                <span class="stat-value" id="level-display">1</span>
+            </div>
+            <div class="stat-box" style="text-align:right;">
+                <span class="stat-label" data-t="moves">Ходы</span>
+                <span class="stat-value" id="moves-display">0</span>
+            </div>
         </div>
 
-        <div class="btn-group">
-            <button class="icon-btn" id="sound-btn" onclick="toggleSound()" title="Звук">🔊</button>
-            <button class="icon-btn" id="lang-btn" onclick="cycleLang()" title="Язык">RU</button>
-        </div>
-    </div>
+        <div id="board-area">
+            <div id="tubes-container"></div>
 
-    <!-- 2. ШАПКА УРОВНЯ: Номер уровня и счётчик ходов -->
-    <div class="header">
-        <div class="stat-box">
-            <span class="stat-label" data-t="level">Этап</span>
-            <span class="stat-value" id="level-display">1</span>
-        </div>
-        <div class="stat-box" style="text-align: right;">
-            <span class="stat-label" data-t="moves">Ходы</span>
-            <span class="stat-value" id="moves-display" style="color:#38bdf8;">0</span>
-        </div>
-    </div>
+            <div id="win-modal" class="modal">
+                <h2 style="font-size:26px;color:#4ade80;" data-t="winTitle">Уровень пройден!</h2>
+                <p style="font-size:17px;"><span data-t="rewardText">Награда:</span> <strong id="win-reward" style="color:#fbbf24;">+$50</strong></p>
+                <button class="action-btn btn-ad modal-btn" onclick="claimWin(2)">🎬 <span data-t="claimX2">Забрать x2 (Реклама)</span></button>
+                <button class="action-btn btn-next modal-btn" onclick="claimWin(1)">▶ <span data-t="nextLevel">Следующий уровень</span></button>
+            </div>
 
-    <!-- 3. ИГРОВОЕ ПОЛЕ: Сюда скрипт будет расставлять колбы с шариками -->
-    <div id="board-area">
-        <div id="tubes-container"></div>
+            <div id="lb-modal" class="modal">
+                <h2><img class="btn-png-icon" src="img/icon_trophy.png" alt="🏆" onerror="this.outerHTML='🏆'"> <span data-t="lbTitle">Лучшие игроки</span></h2>
+                <div class="modal-list" id="lb-list"></div>
+                <button class="action-btn btn-gray modal-btn-sm" onclick="closeModals()"><span data-t="close">Закрыть</span></button>
+            </div>
 
-        <!-- МОДАЛЬНОЕ ОКНО ПОБЕДЫ НА УРОВНЕ -->
-        <div id="win-modal" class="modal">
-            <h2 style="color:#4ade80;" data-t="winTitle">Уровень пройден!</h2>
-            <p><span data-t="rewardText">Награда:</span> <strong id="win-reward" style="color:#fbbf24;">+$50</strong></p>
-            <button class="action-btn btn-ad modal-btn" onclick="claimWin(2)">
-                📺 <span data-t="claimX2">Забрать x2 (Реклама)</span>
-            </button>
-            <button class="action-btn btn-next modal-btn" onclick="claimWin(1)">
-                ➡️ <span data-t="nextLevel">Следующий уровень</span>
-            </button>
+            <div id="shop-modal" class="modal">
+                <h2><img class="btn-png-icon" src="img/icon_shop.png" alt="🛒" onerror="this.outerHTML='🛒'"> <span data-t="shopTitle">Магазин</span></h2>
+                <div class="modal-list" id="shop-list"></div>
+                <button class="action-btn btn-gray modal-btn-sm" onclick="closeModals()"><span data-t="close">Закрыть</span></button>
+            </div>
         </div>
 
-        <!-- МОДАЛЬНОЕ ОКНО ТАБЛИЦЫ ЛИДЕРОВ -->
-        <div id="lb-modal" class="modal">
-            <h2>🏆 <span data-t="lbTitle">Лучшие игроки</span></h2>
-            <div class="modal-list" id="lb-list"></div>
-            <button class="action-btn btn-gray modal-btn-sm" onclick="closeModals()"><span data-t="close">Закрыть</span></button>
-        </div>
-
-        <!-- МОДАЛЬНОЕ ОКНО МАГАЗИНА СКИНОВ (ШАРЫ / КРИСТАЛЛЫ / ПЛАНЕТЫ) -->
-        <div id="shop-modal" class="modal">
-            <h2>🛒 <span data-t="shopTitle">Магазин</span></h2>
-            <div class="modal-list" id="shop-list"></div>
-            <button class="action-btn btn-gray modal-btn-sm" onclick="closeModals()"><span data-t="close">Закрыть</span></button>
+        <div class="controls">
+            <button class="action-btn btn-undo" onclick="undoMove()"><img class="btn-png-icon" src="img/icon_undo.png" alt="↩" onerror="this.outerHTML='↩'"> <span data-t="undo">Отмена</span> ($20)</button>
+            <button class="action-btn btn-ad" id="add-tube-btn" onclick="addExtraTubeAd()"><img class="btn-png-icon" src="img/icon_tube.png" alt="🧪" onerror="this.outerHTML='🧪'"> <span data-t="addTube">+1 Колба</span></button>
+            <button class="action-btn btn-gray btn-restart" onclick="restartLevel()"><img class="btn-png-icon" src="img/icon_restart.png" alt="🔄" onerror="this.outerHTML='🔄'"></button>
         </div>
     </div>
 
-    <!-- 4. НИЖНЯЯ ПАНЕЛЬ БУСТЕРОВ (Монетизация через рекламу и монеты) -->
-    <div class="controls">
-        <!-- Отмена последнего хода (бесплатно 1 раз или за монеты / рекламу) -->
-        <button class="action-btn btn-undo" onclick="undoMove()">
-            ↩️ <span data-t="undo">Отмена</span> <small id="undo-cost">($20)</small>
-        </button>
-
-        <!-- Добавить пустую колбу за просмотр рекламы -->
-        <button class="action-btn btn-ad" id="add-tube-btn" onclick="addExtraTubeAd()">
-            📺 <span data-t="addTube">+1 Колба</span>
-        </button>
-
-        <!-- Перезапустить текущий уровень -->
-        <button class="action-btn btn-gray" onclick="restartLevel()" title="Заново">🔄</button>
-    </div>
 
 </div>
 
 
-<script src="game.js?v=12"></script>
-<script src="features.js?v=15"></script>
-<script src="progression.js?v=21"></script>
+<script src="game.js?v=13"></script>
+<script src="features.js?v=16"></script>
+<script src="progression.js?v=22"></script>
 <script src="platform.js?v=49"></script>
 
 </body>
