@@ -122,7 +122,7 @@ window.addEventListener('load', () => {
             </div>
             <span id="acc-exp-num" style="color:#94a3b8;font-size:10px;">0/100</span>
         `;
-        wrapper.insertBefore(strip, header);
+        header.parentNode.insertBefore(strip, header);
     }
 
     const board = document.getElementById('board-area');
@@ -800,10 +800,13 @@ function setBtnPng(btnEl, pngName, fallbackEmoji) {
 }
 
 window.addEventListener('load', () => {
-    setBtnPng(document.getElementById('q-btn'), 'icon_quest.png', '🎯');
-    setBtnPng(document.getElementById('d-btn'), 'icon_daily.png', '🎁');
-    setBtnPng(document.getElementById('prof-btn'), 'icon_profile.png', '👤');
-    setBtnPng(document.getElementById('lab-btn'), 'icon_lab.png', '⚗️');
+    setTimeout(() => {
+        setBtnPng(document.getElementById('q-btn'), 'icon_quest.png', '🎯');
+        setBtnPng(document.getElementById('d-btn'), 'icon_daily.png', '🎁');
+        setBtnPng(document.getElementById('prof-btn'), 'icon_profile.png', '👤');
+        setBtnPng(document.getElementById('lab-btn'), 'icon_lab.png', '⚗️');
+        if (typeof applyThemeStyle === 'function') applyThemeStyle();
+    }, 150);
 
     const wrapper = document.getElementById('game-wrapper');
     if (wrapper && !document.getElementById('start-screen')) {
