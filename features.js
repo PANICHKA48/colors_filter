@@ -850,7 +850,7 @@ window.addEventListener('load', () => {
 
     const wrapper = document.getElementById('game-wrapper');
     if (wrapper && !document.getElementById('start-screen')) {
-        const titleTxt = currentLang === 'en' ? 'Neon Flasks:<br>Magic Sort' : (currentLang === 'tr' ? 'Neon Şişeler:<br>Sihirli Sıralama' : 'Неоновые Колбы:<br>Магия Сортировки');
+        const titleTxt = currentLang === 'en' ? 'Sorting:<br>Neon Flasks' : (currentLang === 'tr' ? 'Sıralama:<br>Neon Şişeler' : 'Сортировка:<br>Неоновые Колбы');
         const playTxt = currentLang === 'en' ? 'PLAY' : (currentLang === 'tr' ? 'OYNA' : 'ИГРАТЬ');
         const stageWord = currentLang === 'en' ? 'Stage' : (currentLang === 'tr' ? 'Aşama' : 'Этап');
         wrapper.insertAdjacentHTML('beforeend', `

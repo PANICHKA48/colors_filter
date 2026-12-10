@@ -153,6 +153,84 @@ async function openGlobalSupabaseLeaderboard(sortBy = 'score') {
         }
     }
 }
+function restoreProgressFromSupabase() {
+    if (!SUPABASE_URL.startsWith('http') || typeof state === 'undefined') {
+        cloudRestored = true;
+        return;
+    }
+    if (!PlatformSDK.vkUserId && !PlatformSDK.okUserId) {
+        const sp = new URLSearchParams(location.search);
+        PlatformSDK.vkUserId = sp.get('vk_user_id') || null;
+        PlatformSDK.okUserId = sp.get('logged_user_id') || sp.get('ok_user_id') || null;
+    }
+    const uid = PlatformSDK.vkUserId ? 'vk_' + PlatformSDK.vkUserId : (PlatformSDK.okUserId ? 'ok_' + PlatformSDK.okUserId : localStorage.getItem('guest_uid'));
+    if (!uid) {
+        cloudRestored = true;
+        return;
+    }
+
+    fetch(`${SUPABASE_URL}/rest/v1/leaders?game_id=eq.${GAME_ID}&user_id=eq.${uid}&limit=1`, {
+        headers: getSupabaseHeaders()
+    })
+    .then(r => r.json())
+    .then(rows => {
+        cloudRestored = true;
+        if (!Array.isArray(rows) || rows.length === 0) return;
+        const row = rows[0];
+        cloudBestStage = Math.max(cloudBestStage, row.score || 1);
+        let changed = false;
+
+        if (row.save_data) {
+            try {
+                const parsed = typeof row.save_data === 'string' ? JSON.parse(row.save_data) : row.save_data;
+                if (parsed.state && (parsed.state.level || 1) >= (state.level || 1)) {
+                    Object.assign(state, parsed.state);
+                    changed = true;
+                }
+                if (parsed.extra && typeof extra !== 'undefined') {
+                    Object.assign(extra, parsed.extra);
+                    changed = true;
+                }
+                if (parsed.prog && typeof prog !== 'undefined') {
+                    Object.assign(prog, parsed.prog);
+                    changed = true;
+                }
+                if (parsed.tickets && typeof extraTickets !== 'undefined') {
+                    Object.assign(extraTickets, parsed.tickets);
+                    if (typeof saveTickets === 'function') saveTickets();
+                    changed = true;
+                }
+            } catch (e) {}
+        }
+
+        if ((row.score || 1) > (state.level || 1)) {
+            state.level = row.score;
+            changed = true;
+        }
+        if ((row.coins || 0) > (state.coins || 0)) {
+            state.coins = row.coins;
+            changed = true;
+        }
+
+        if (changed) {
+            if (typeof saveProgress === 'function') saveProgress();
+            if (typeof saveExtra === 'function') saveExtra();
+            if (typeof saveProg === 'function') saveProg();
+            if (typeof applyThemeStyle === 'function') applyThemeStyle();
+            if (typeof updateExpBar === 'function') updateExpBar();
+            if (typeof refreshTitleBadge === 'function') refreshTitleBadge();
+            if (typeof updateStreakUI === 'function') updateStreakUI();
+            if (typeof generateLevel === 'function') generateLevel(state.level);
+            if (typeof renderBoard === 'function') renderBoard();
+            const pill = document.querySelector('#start-screen div');
+            if (pill) {
+                const stW = currentLang === 'en' ? 'Stage' : (currentLang === 'tr' ? 'Aşama' : 'Этап');
+                pill.textContent = `${stW} ${state.level} • $${state.coins}`;
+            }
+        }
+    })
+    .catch(() => { cloudRestored = true; });
+}
 
 
 function shareGameWithFriends() {
