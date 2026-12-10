@@ -432,7 +432,7 @@ openDaily = function() {
 
     document.getElementById('d-desc').textContent = ok ? readyTxt : waitTxt;
     document.getElementById('d-btns').innerHTML = ok
-        ? '<button class="action-btn btn-next modal-btn" onclick="claimDaily(1)">🎁 +$60</button><button class="action-btn btn-ad modal-btn" onclick="claimDaily(2)">📺 +$120 (x2)</button>'
+        ? '<button class="action-btn btn-next modal-btn" onclick="claimDaily(1)">🎁 +$60</button><button class="action-btn btn-ad modal-btn" onclick="claimDaily(2)">🎬 +$120 (x2)</button>'
         : '';
     document.getElementById('daily-modal').style.display = 'flex';
 };
@@ -808,8 +808,8 @@ window.addEventListener('load', () => {
     var list = document.getElementById('shop-list');
     if (list) {
         new MutationObserver(() => {
-            if (list.innerHTML.includes('$ 999999')) {
-                list.innerHTML = list.innerHTML.replace('$ 999999', '🎰 Только в кейсе');
+            if (list.innerHTML.includes('$999999')) {
+                list.innerHTML = list.innerHTML.replace('$999999', currentLang === 'en' ? 'Cases' : (currentLang === 'tr' ? 'Sandık' : 'Из кейса'));
             }
         }).observe(list, { childList: true });
     }
@@ -1293,7 +1293,7 @@ openDaily = function() {
         const adTxt = currentLang === 'en' ? 'Ad' : (currentLang === 'tr' ? 'Reklam' : 'Реклама');
         btnsEl.innerHTML = `
             <button class="action-btn btn-next modal-btn" onclick="claimDaily(1)"><img class="btn-png-icon" src="img/icon_daily.png" alt=""> ${claimTxt}: ${rewStr}</button>
-            <button class="action-btn btn-ad modal-btn" onclick="claimDaily(2)"><img class="btn-png-icon" src="img/icon_ad.png" alt=""> ${claimTxt} x2 (${adTxt})</button>
+            <button class="action-btn btn-ad modal-btn" onclick="claimDaily(2)">🎬 ${claimTxt} x2 (${adTxt})</button>
         `;
     }
 
