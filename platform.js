@@ -213,7 +213,7 @@ function restoreProgressFromSupabase() {
         }
 
         if (changed) {
-            if (typeof saveProgress === 'function') saveProgress();
+            try { localStorage.setItem('panichka_sort_save', JSON.stringify(state)); } catch (e) {}
             if (typeof saveExtra === 'function') saveExtra();
             if (typeof saveProg === 'function') saveProg();
             if (typeof applyThemeStyle === 'function') applyThemeStyle();
@@ -222,11 +222,12 @@ function restoreProgressFromSupabase() {
             if (typeof updateStreakUI === 'function') updateStreakUI();
             if (typeof generateLevel === 'function') generateLevel(state.level);
             if (typeof renderBoard === 'function') renderBoard();
-            const pill = document.querySelector('#start-screen div:nth-of-type(2)');
-            if (pill) {
+            const pill = document.querySelector('#start-screen div:last-of-type');
+            if (pill && !pill.classList.contains('start-logo-title')) {
                 const stW = currentLang === 'en' ? 'Stage' : (currentLang === 'tr' ? 'Aşama' : 'Этап');
                 pill.textContent = `${stW} ${state.level} • $${state.coins}`;
             }
+
         }
     })
     .catch(() => { cloudRestored = true; });
