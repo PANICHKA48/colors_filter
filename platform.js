@@ -222,7 +222,7 @@ function restoreProgressFromSupabase() {
             if (typeof updateStreakUI === 'function') updateStreakUI();
             if (typeof generateLevel === 'function') generateLevel(state.level);
             if (typeof renderBoard === 'function') renderBoard();
-            const pill = document.querySelector('#start-screen div');
+            const pill = document.querySelector('#start-screen div:nth-of-type(2)');
             if (pill) {
                 const stW = currentLang === 'en' ? 'Stage' : (currentLang === 'tr' ? 'Aşama' : 'Этап');
                 pill.textContent = `${stW} ${state.level} • $${state.coins}`;
