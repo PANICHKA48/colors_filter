@@ -63,87 +63,28 @@ function syncLeaderToSupabase() {
     }).catch(() => {});
 }
 
-function restoreProgressFromSupabase() {
-    const sp = new URLSearchParams(location.search);
-    const vkId = PlatformSDK.vkUserId || sp.get('vk_user_id');
-    const okId = PlatformSDK.okUserId || sp.get('logged_user_id') || sp.get('ok_user_id');
-    const cloudUid = vkId ? 'vk_' + vkId : (okId ? 'ok_' + okId : null);
-    if (!cloudUid || !SUPABASE_URL.startsWith('http') || SUPABASE_KEY.includes('СЮДА_ВСТАВЬ') || typeof state === 'undefined') return;
-
-    fetch(SUPABASE_URL + '/rest/v1/leaders?game_id=eq.' + GAME_ID + '&user_id=eq.' + cloudUid + '&limit=1', {
-        headers: getSupabaseHeaders()
-    })
-    .then(r => r.json())
-    .then(rows => {
-        cloudRestored = true;
-        if (!Array.isArray(rows) || rows.length === 0) return;
-        const [row] = rows;
-        cloudBestStage = Math.max(cloudBestStage, row.score || 1);
-        let changed = false;
-
-        if (row.save_data) {
-            try {
-                const parsed = JSON.parse(row.save_data);
-                if (parsed.state && (parsed.state.level || 1) >= (state.level || 1)) {
-                    Object.assign(state, parsed.state);
-                    changed = true;
-                }
-                if (parsed.extra && typeof extra !== 'undefined' && ((parsed.extra.accLvl || 1) > (extra.accLvl || 1) || (parsed.extra.accExp || 0) > (extra.accExp || 0))) {
-                    Object.assign(extra, parsed.extra);
-                    changed = true;
-                }
-                if (parsed.prog && typeof prog !== 'undefined') {
-                    Object.assign(prog, parsed.prog);
-                    changed = true;
-                }
-                if (parsed.tickets && typeof extraTickets !== 'undefined') {
-                    Object.assign(extraTickets, parsed.tickets);
-                    if (typeof saveTickets === 'function') saveTickets();
-                    changed = true;
-                }
-            } catch (e) {}
-        }
-
-        if (typeof extra !== 'undefined' && (row.rank || 1) > (extra.accLvl || 1)) {
-            extra.accLvl = row.rank;
-            changed = true;
-        }
-        if ((row.score || 1) > (state.level || 1)) {
-            state.level = row.score;
-            state.bestScore = Math.max(state.bestScore || 1, row.score);
-            changed = true;
-        }
-        if ((row.score || 1) >= (state.level || 1) && typeof row.coins === 'number' && row.coins !== state.coins) {
-            state.coins = row.coins;
-            changed = true;
-        }
-
-        if (changed) {
-            if (typeof saveProgress === 'function') saveProgress();
-            if (typeof saveExtra === 'function') saveExtra();
-            if (typeof saveProg === 'function') saveProg();
-            if (typeof generateLevel === 'function') generateLevel(state.level);
-            if (typeof updateExpBar === 'function') updateExpBar();
-            if (typeof updateStreakUI === 'function') updateStreakUI();
-            if (typeof refreshTitleBadge === 'function') refreshTitleBadge();
-            if (typeof renderBoard === 'function') renderBoard();
-        }
-    })
-    .catch(() => { cloudRestored = true; });
-}
-
 async function openGlobalSupabaseLeaderboard(sortBy = 'score') {
     if (typeof closeModals === 'function') closeModals();
     const modal = document.getElementById('lb-modal');
     const listEl = document.getElementById('lb-list');
     if (!modal || !listEl) return;
 
+    const lang = typeof currentLang !== 'undefined' ? currentLang : 'ru';
+    const lbTitleEl = modal.querySelector('[data-t="lbTitle"]');
+    if (lbTitleEl) lbTitleEl.textContent = lang === 'en' ? 'Top Players' : (lang === 'tr' ? 'En İyi Oyuncular' : 'Лучшие игроки');
+
     modal.style.display = 'flex';
     listEl.innerHTML = '';
 
+    const tabsData = [
+        { key: 'score', label: lang === 'en' ? '🏆 Stage' : (lang === 'tr' ? '🏆 Aşama' : '🏆 Этап') },
+        { key: 'rank',  label: lang === 'en' ? '⭐ Rank'  : (lang === 'tr' ? '⭐ Rütbe' : '⭐ Ранг') },
+        { key: 'coins', label: lang === 'en' ? '💰 Coins' : (lang === 'tr' ? '💰 Altın' : '💰 Баланс') }
+    ];
+
     const tabsRow = document.createElement('div');
     tabsRow.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;';
-    [{ key: 'score', label: '🏆 Этап' }, { key: 'rank', label: '⭐ Ранг' }, { key: 'coins', label: '💰 Баланс' }].forEach(t => {
+    tabsData.forEach(t => {
         const b = document.createElement('button');
         const active = sortBy === t.key;
         b.style.cssText = 'padding:8px 4px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;background:' +
@@ -160,36 +101,40 @@ async function openGlobalSupabaseLeaderboard(sortBy = 'score') {
 
     const myUid = PlatformSDK.vkUserId ? 'vk_' + PlatformSDK.vkUserId : (PlatformSDK.okUserId ? 'ok_' + PlatformSDK.okUserId : localStorage.getItem('guest_uid'));
     const cacheKey = 'lb_cache_' + sortBy;
+    const youTxt = lang === 'en' ? ' (You)' : (lang === 'tr' ? ' (Sen)' : ' (Вы)');
+    const stageWord = lang === 'en' ? 'Stage ' : (lang === 'tr' ? 'Aşama ' : 'Этап ');
 
     const renderRows = (rows) => {
         if (!Array.isArray(rows) || rows.length === 0) {
-            rowsBox.innerHTML = '<div style="padding:16px;text-align:center;color:#94a3b8;font-size:13px;">Пока нет записей. Пройди этап!</div>';
+            const emptyTxt = lang === 'en' ? 'No records yet. Complete a stage!' : (lang === 'tr' ? 'Henüz kayıt yok. Bir aşama tamamla!' : 'Пока нет записей. Пройди этап!');
+            rowsBox.innerHTML = `<div style="padding:16px;text-align:center;color:#94a3b8;font-size:13px;">${emptyTxt}</div>`;
             return;
         }
         rowsBox.innerHTML = rows.map((r, idx) => {
             const isMe = r.user_id === myUid;
             const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : '#' + (idx + 1)));
             const avatar = r.photo ? `<img src="${r.photo}" style="width:26px;height:26px;border-radius:50%;object-fit:cover;">` : '';
-            const val = sortBy === 'rank' ? '⭐ ' + r.rank : (sortBy === 'coins' ? '$' + Number(r.coins).toLocaleString('ru-RU') : 'Этап ' + r.score);
+            const val = sortBy === 'rank' ? '⭐ ' + r.rank : (sortBy === 'coins' ? '$' + Number(r.coins).toLocaleString('ru-RU') : stageWord + r.score);
             return `<div class="card-item ${isMe ? 'active-skin' : ''}" style="margin-bottom:6px;">
                 <div style="display:flex;align-items:center;gap:8px;min-width:0;">
                     <span style="font-weight:900;min-width:26px;color:#fbbf24;">${medal}</span>
                     ${avatar}
-                    <span style="font-weight:700;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px;">${(r.name || 'Игрок') + (isMe ? ' (Вы)' : '')}</span>
+                    <span style="font-weight:700;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px;">${(r.name || 'Player') + (isMe ? youTxt : '')}</span>
                 </div>
                 <strong style="font-size:13px;color:#38bdf8;white-space:nowrap;">${val}</strong>
             </div>`;
         }).join('');
     };
 
-    // 1. Мгновенно показываем кэш с телефона за 0 мс, если он есть
     try {
         const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
         if (cached && cached.length > 0) renderRows(cached);
-        else rowsBox.innerHTML = '<div style="padding:16px;text-align:center;color:#94a3b8;font-size:13px;">⏳ Загрузка рейтинга...</div>';
+        else {
+            const loadTxt = lang === 'en' ? '⏳ Loading leaderboard...' : (lang === 'tr' ? '⏳ Sıralama yükleniyor...' : '⏳ Загрузка рейтинга...');
+            rowsBox.innerHTML = `<div style="padding:16px;text-align:center;color:#94a3b8;font-size:13px;">${loadTxt}</div>`;
+        }
     } catch (e) {}
 
-    // 2. В фоне запрашиваем только лёгкие колонки (без тяжёлого save_data!) с таймаутом 6 сек
     try {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 6000);
@@ -203,10 +148,12 @@ async function openGlobalSupabaseLeaderboard(sortBy = 'score') {
         }
     } catch (e) {
         if (!rowsBox.querySelector('.card-item')) {
-            rowsBox.innerHTML = '<div style="padding:16px;text-align:center;color:#94a3b8;font-size:13px;">⚠️ Медленный интернет. Попробуйте ещё раз</div>';
+            const errTxt = lang === 'en' ? '⚠️ Slow connection. Try again' : (lang === 'tr' ? '⚠️ Yavaş internet. Tekrar deneyin' : '⚠️ Медленный интернет. Попробуйте ещё раз');
+            rowsBox.innerHTML = `<div style="padding:16px;text-align:center;color:#94a3b8;font-size:13px;">${errTxt}</div>`;
         }
     }
 }
+
 
 function shareGameWithFriends() {
     const sp = new URLSearchParams(location.search);

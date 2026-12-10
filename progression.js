@@ -425,6 +425,8 @@ claimWin = function(mult) {
 
 openDaily = function() {
     closeModals();
+    const dTitleEl = document.getElementById('d-title');
+    if (dTitleEl) dTitleEl.textContent = currentLang === 'en' ? 'Daily Gift' : (currentLang === 'tr' ? 'Günlük Hediye' : 'Подарок дня');
     const today = new Date().toDateString();
     const ok = extra.lastDaily !== today;
     const readyTxt = currentLang === 'en' ? 'Your daily gift is ready: +$60!' : (currentLang === 'tr' ? 'Günlük hediyen hazır: +$60!' : 'Ваш подарок дня готов: +$60!');
@@ -459,6 +461,12 @@ cycleLang = function() {
     prevCycleLangHint();
     updateHintLang();
     updateStreakUI();
+    if (typeof refreshTitleBadge === 'function') refreshTitleBadge();
+    if (typeof updateExpBar === 'function') updateExpBar();
+    var qT = document.getElementById('q-title');
+    if (qT) qT.textContent = currentLang === 'en' ? 'Quests' : (currentLang === 'tr' ? 'Görevler' : 'Задания');
+    var dT = document.getElementById('d-title');
+    if (dT) dT.textContent = currentLang === 'en' ? 'Daily Gift' : (currentLang === 'tr' ? 'Günlük Hediye' : 'Подарок дня');
 };
 
 var lastPlayerMove = [-1, -1];
