@@ -203,7 +203,7 @@ function showFloatText(text, color = '#4ade80') {
 
 function animateBallFlight(fromIdx, toIdx, colorHex) {
     const board = document.getElementById('board-area');
-    const tubeEls = document.querySelectorAll('.tube');
+    const tubeEls = document.querySelectorAll('#tubes-container .tube');
     const elFrom = tubeEls.item(fromIdx);
     const elTo = tubeEls.item(toIdx);
     if (!board || !elFrom || !elTo) return;
@@ -211,20 +211,52 @@ function animateBallFlight(fromIdx, toIdx, colorHex) {
     const bRect = board.getBoundingClientRect();
     const r1 = elFrom.getBoundingClientRect();
     const r2 = elTo.getBoundingClientRect();
-
     const skinObj = SKINS.find(s => s.id === state.activeSkin) || SKINS.at(0);
+
+    // Прячем верхний шар в целевой колбе на время полёта, чтобы он появился ровно при приземлении
+    const toBalls = elTo.querySelectorAll('.ball');
+    const landedBall = toBalls.length > 0 ? toBalls[toBalls.length - 1] : null;
+    if (landedBall) landedBall.style.opacity = '0';
+
+    const startX = r1.left - bRect.left + r1.width / 2 - 16;
+    const startY = r1.top - bRect.top + 6;
+    const endX = r2.left - bRect.left + r2.width / 2 - 16;
+    const endY = landedBall ? (landedBall.getBoundingClientRect().top - bRect.top) : (r2.bottom - bRect.top - 42);
+    const arcTopY = Math.min(r1.top, r2.top) - bRect.top - 36;
 
     const flyer = document.createElement('div');
     flyer.className = 'ball ' + skinObj.css;
-    flyer.style.cssText = 'position:absolute;width:32px;height:32px;background:' + colorHex + ';left:' + (r1.left - bRect.left + 8) + 'px;top:' + (r1.top - bRect.top) + 'px;z-index:35;pointer-events:none;transition:all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);';
+    flyer.style.cssText = 'position:absolute;width:32px;height:32px;background:' + colorHex + ';left:' + startX + 'px;top:' + startY + 'px;z-index:45;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,0.55);';
     board.appendChild(flyer);
 
-    requestAnimationFrame(() => {
-        flyer.style.left = (r2.left - bRect.left + 8) + 'px';
-        flyer.style.top = (r2.top - bRect.top) + 'px';
-    });
-    setTimeout(() => flyer.remove(), 230);
+    const duration = 260;
+    const startTime = performance.now();
+
+    function step(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        // Плавная дуга через верхнюю точку над горлышками колб (кривая Безье)
+        const inv = 1 - p;
+        const midX = (startX + endX) / 2;
+        const curX = inv * inv * startX + 2 * inv * p * midX + p * p * endX;
+        const curY = inv * inv * startY + 2 * inv * p * arcTopY + p * p * endY;
+
+        flyer.style.left = curX + 'px';
+        flyer.style.top = curY + 'px';
+
+        if (p < 1) {
+            requestAnimationFrame(step);
+        } else {
+            flyer.remove();
+            if (landedBall) {
+                landedBall.style.opacity = '1';
+                landedBall.classList.add('landing-bounce');
+                setTimeout(() => landedBall.classList.remove('landing-bounce'), 340);
+            }
+        }
+    }
+    requestAnimationFrame(step);
 }
+
 
 const origOnTubeClick = onTubeClick;
 
@@ -372,9 +404,10 @@ openShop = function() {
     closeModals();
     const list = document.getElementById('shop-list');
     const equipTxt = currentLang === 'en' ? 'Equip' : (currentLang === 'tr' ? 'Kullan' : 'Надеть');
-    const t1 = currentLang === 'en' ? '🔮 Shapes' : (currentLang === 'tr' ? '🔮 Şekiller' : '🔮 Формы');
-    const t2 = currentLang === 'en' ? '🧪 Tubes'  : (currentLang === 'tr' ? '🧪 Tüpler'   : '🧪 Колбы');
-    const t3 = currentLang === 'en' ? '🎨 BG'     : (currentLang === 'tr' ? '🎨 Arka'     : '🎨 Фоны');
+    const t1 = currentLang === 'en' ? 'Shapes' : (currentLang === 'tr' ? 'Şekiller' : 'Формы');
+    const t2 = currentLang === 'en' ? 'Tubes'  : (currentLang === 'tr' ? 'Tüpler'   : 'Колбы');
+    const t3 = currentLang === 'en' ? 'BG'     : (currentLang === 'tr' ? 'Arka'     : 'Фоны');
+
 
     const tabsHtml = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px;">' +
         '<button onclick="switchShopTab(\'shapes\')" style="padding:7px 2px;border-radius:8px;border:1px solid ' + (activeShopTab === 'shapes' ? '#38bdf8' : 'rgba(255,255,255,0.15)') + ';background:' + (activeShopTab === 'shapes' ? 'rgba(56,189,248,0.22)' : 'rgba(255,255,255,0.06)') + ';color:#fff;font-weight:800;font-size:11px;cursor:pointer;">' + t1 + '</button>' +
@@ -805,6 +838,13 @@ window.addEventListener('load', () => {
         setBtnPng(document.getElementById('d-btn'), 'icon_daily.png', '🎁');
         setBtnPng(document.getElementById('prof-btn'), 'icon_profile.png', '👤');
         setBtnPng(document.getElementById('lab-btn'), 'icon_lab.png', '⚗️');
+        const qTitle = document.querySelector('#quest-modal h2');
+        if (qTitle) qTitle.innerHTML = `<img class="btn-png-icon" src="img/icon_quest.png" alt=""> <span id="q-title">${currentLang === 'en' ? 'Quests' : (currentLang === 'tr' ? 'Görevler' : 'Задания')}</span>`;
+        const dTitle = document.querySelector('#daily-modal h2');
+        if (dTitle) dTitle.innerHTML = `<img class="btn-png-icon" src="img/icon_daily.png" alt=""> <span id="d-title">${currentLang === 'en' ? 'Daily Gift' : (currentLang === 'tr' ? 'Günlük Hediye' : 'Подарок дня')}</span>`;
+        const pTitle = document.querySelector('#name-modal h2');
+        if (pTitle) pTitle.innerHTML = `<img class="btn-png-icon" src="img/icon_profile.png" alt=""> <span id="prof-title">${currentLang === 'en' ? 'Player Profile' : (currentLang === 'tr' ? 'Oyuncu Profili' : 'Профиль игрока')}</span>`;
+
         if (typeof applyThemeStyle === 'function') applyThemeStyle();
     }, 150);
 

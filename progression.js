@@ -92,12 +92,12 @@ window.addEventListener('load', () => {
     if (board && !document.getElementById('lab-modal')) {
         board.insertAdjacentHTML('beforeend', `
             <div id="lab-modal" class="modal">
-                <h2>⚗️ <span id="lab-title">Лаборатория</span></h2>
+                <h2><img class="btn-png-icon" src="img/icon_lab.png" alt=""> <span id="lab-title">Лаборатория</span></h2>
                 <div class="modal-list" id="lab-list"></div>
                 <button class="action-btn btn-gray modal-btn-sm" onclick="closeModals()"><span data-t="close">Закрыть</span></button>
             </div>
             <div id="titles-modal" class="modal">
-            <h2>🎖 <span id="titles-title">Зал Титулов</span></h2>
+                <h2><img class="btn-png-icon" src="img/icon_trophy.png" alt=""> <span id="titles-title">Зал Титулов</span></h2>
                 <div class="modal-list" id="titles-list"></div>
                 <button class="action-btn btn-gray modal-btn-sm" onclick="closeModals()"><span data-t="close">Закрыть</span></button>
             </div>
@@ -817,7 +817,6 @@ window.addEventListener('load', () => {
 
 function openCasesTab() {
     playTone(500, 0.08);
-
     var list = document.getElementById('shop-list');
     var tabsEl = list ? list.querySelector('.shop-tabs, .tabs') : null;
     if (!tabsEl) {
@@ -829,23 +828,23 @@ function openCasesTab() {
     var cb = document.getElementById('tab-cases-btn');
     if (cb) cb.classList.add('active');
 
-    var isEn = currentLang === 'en';
+    var c1Name = currentLang === 'en' ? 'Neon Supply Case' : (currentLang === 'tr' ? 'Neon İkmal Sandığı' : 'Неоновый контейнер');
+    var c1Desc = currentLang === 'en' ? 'Hint/Tube tickets, +150 EXP or $1,500–$3,000' : (currentLang === 'tr' ? 'İpucu/Tüp biletleri, +150 EXP veya $1.500–$3.000' : 'Билеты Подсказки/+1 Колбы, +150 EXP или $1 500–$3 000');
+    var c2Name = currentLang === 'en' ? 'VIP Relic Case' : (currentLang === 'tr' ? 'VIP Kalıntı Sandığı' : 'VIP-кейс Реликвий');
+    var c2Desc = currentLang === 'en' ? 'Relic Skin, x3 Tickets, +500 EXP or $20,000!' : (currentLang === 'tr' ? 'Kalıntı Görünümü, x3 Bilet, +500 EXP veya $20.000!' : 'Скин «Реликвия», x3 билета, +500 EXP или $20 000!');
+
     var casesHtml =
         '<div class="shop-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(56,189,248,0.35);margin-bottom:8px;">' +
             '<div style="text-align:left;">' +
-                '<div style="font-weight:800;font-size:14px;color:#fff;margin-bottom:3px;">📦 ' + (isEn ? 'Neon Supply Case' : 'Неоновый контейнер') + '</div>' +
-                '<div style="font-size:11px;color:#94a3b8;line-height:1.3;">' +
-                    (isEn ? 'Hint/Tube tickets, +150 EXP or $1,500–$3,000' : 'Билеты Подсказки/+1 Колбы, +150 EXP или $1 500–$3 000') +
-                '</div>' +
+                '<div style="font-weight:800;font-size:14px;color:#fff;margin-bottom:3px;">' + c1Name + '</div>' +
+                '<div style="font-size:11px;color:#94a3b8;line-height:1.3;">' + c1Desc + '</div>' +
             '</div>' +
             '<button class="buy-btn" onclick="buyCase(4000, false)">$ 4 000</button>' +
         '</div>' +
         '<div class="shop-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.45);">' +
             '<div style="text-align:left;">' +
-                '<div style="font-weight:800;font-size:14px;color:#fbbf24;margin-bottom:3px;">👑 ' + (isEn ? 'VIP Relic Case' : 'VIP-кейс Реликвий') + '</div>' +
-                '<div style="font-size:11px;color:#fde68a;line-height:1.3;">' +
-                    (isEn ? '💎 Relic Skin, x3 Tickets, +500 EXP or $20,000!' : '💎 Скин «Реликвия», x3 билета, +500 EXP или $20 000!') +
-                '</div>' +
+                '<div style="font-weight:800;font-size:14px;color:#fbbf24;margin-bottom:3px;">' + c2Name + '</div>' +
+                '<div style="font-size:11px;color:#fde68a;line-height:1.3;">' + c2Desc + '</div>' +
             '</div>' +
             '<button class="buy-btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c) !important;" onclick="buyCase(15000, true)">$ 15 000</button>' +
         '</div>';
@@ -860,6 +859,7 @@ function openCasesTab() {
         }
     }
 }
+
 
 showFloatText = function(text, color) {
     var box = document.getElementById('canvas-container') || document.getElementById('game-wrapper');
@@ -898,7 +898,7 @@ function injectCasesTabButton() {
     var tabsContainer = existingTab ? existingTab.parentElement : modal.querySelector('.shop-tabs, .tabs');
 
     if (tabsContainer) {
-        var cTitle = currentLang === 'en' ? '🎰 Cases' : (currentLang === 'tr' ? '🎰 Sandıklar' : '🎰 Кейсы');
+        var cTitle = currentLang === 'en' ? 'Cases' : (currentLang === 'tr' ? 'Sandıklar' : 'Кейсы');
         var btn = document.createElement('button');
         btn.id = 'tab-cases-btn';
         btn.className = existingTab ? existingTab.className.replace('active', '').trim() : 'tab-btn';
@@ -1292,8 +1292,8 @@ openDaily = function() {
         const claimTxt = currentLang === 'en' ? 'Claim' : (currentLang === 'tr' ? 'Al' : 'Забрать');
         const adTxt = currentLang === 'en' ? 'Ad' : (currentLang === 'tr' ? 'Reklam' : 'Реклама');
         btnsEl.innerHTML = `
-            <button class="action-btn btn-next modal-btn" onclick="claimDaily(1)">🎁 ${claimTxt}: ${rewStr}</button>
-            <button class="action-btn btn-ad modal-btn" onclick="claimDaily(2)">📺 ${claimTxt} x2 (${adTxt})</button>
+            <button class="action-btn btn-next modal-btn" onclick="claimDaily(1)"><img class="btn-png-icon" src="img/icon_daily.png" alt=""> ${claimTxt}: ${rewStr}</button>
+            <button class="action-btn btn-ad modal-btn" onclick="claimDaily(2)"><img class="btn-png-icon" src="img/icon_ad.png" alt=""> ${claimTxt} x2 (${adTxt})</button>
         `;
     }
 
